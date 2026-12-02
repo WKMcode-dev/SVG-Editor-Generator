@@ -13,9 +13,15 @@ A versão web funciona no navegador. No Windows x64, baixe o instalador NSIS da 
 
 As formas, a grade, o fundo, o HTML/CSS e as preferências do Monaco têm salvamento automático local. Não é necessário apertar Ctrl+S para isso. Cada navegador/origem e o aplicativo instalado têm perfis independentes. Não apague os dados do navegador/perfil se quiser preservar o salvamento automático. Salvar projeto gera um JSON para transportar ou fazer backup do projeto editável.
 
+## Nova etapa: identidade visual e Modo Desenvolvedor
+
+A interface usa uma paleta clara de tons neutros inspirada no Notion. No inspetor, **Design** mantém as ferramentas de edição e **Dev** mostra as medidas e propriedades da seleção visível, calcula os intervalos entre duas caixas e permite copiar/exportar SVG, CSS para dimensionar o recurso e cores em JSON. Funciona localmente, sem IA ou assinatura. O CSS acompanha o SVG exportado; não converte o desenho em layout HTML.
+
+Esta é a primeira etapa da evolução para uma plataforma de design. Páginas reais, frames, texto, Auto Layout, componentes, variáveis vinculadas, prototipagem e colaboração continuam pendentes. Consulte o [escopo e progresso](docs/design-platform-roadmap.md).
+
 ## Espaço de trabalho 2.0
 
-Canvas livre, sem moldura ou prancheta fixa de 800 × 500. O SVG é exportado com viewBox calculado pelos limites das camadas visíveis, incluindo a borda. Os painéis usam o tema Prism, com grafite e violeta; novas formas têm preenchimento e contorno cinza. As cores de projetos existentes são preservadas.
+Canvas livre, sem moldura ou prancheta fixa de 800 × 500. O SVG é exportado com viewBox calculado pelos limites das camadas visíveis, incluindo a borda. Os painéis usam superfícies claras e neutras; novas formas têm preenchimento e contorno cinza. As cores de projetos existentes são preservadas.
 
 A barra flutuante fica centralizada na parte inferior do canvas. O menu de formas oferece retângulo, elipse, linha, seta, polígono e estrela. Escolha uma ferramenta e arraste; Shift restringe retângulos e elipses a quadrados e círculos, e linhas a ângulos de 45°. Os presets ficam na aba Recursos, com formas prontas e presets pessoais salvos neste navegador.
 

@@ -1,0 +1,171 @@
+/* Original workspace identity: warm paper, quiet borders and restrained blue. */
+:root {
+  color-scheme: light;
+  --orange: #487ca5;
+  --border: #e5e3df;
+  --text: #37352f;
+  --surface: #fbfbfa;
+  --field: #f1f0ed;
+}
+body {
+  background: #f7f7f5;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline-color: #487ca5;
+}
+.primary,
+.primary:hover,
+button.primary,
+button.primary:hover {
+  color: #fff;
+  background: #37352f;
+  border-color: #37352f;
+}
+.brand-symbol {
+  color: #37352f;
+}
+.brand {
+  font-weight: 600;
+}
+.active,
+.layer.active {
+  background: #e9eef2;
+  color: #355e7d;
+}
+.side-rail {
+  background: #f3f2ef;
+}
+.project-heading {
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.toolbar {
+  box-shadow: 0 4px 20px #37352f12;
+}
+.workspace-modes {
+  display: flex;
+  gap: 3px;
+}
+.workspace-modes button {
+  min-height: 30px;
+  font-weight: 600;
+}
+.workspace-modes button[aria-pressed='true'] {
+  background: #e9eef2;
+  color: #355e7d;
+}
+.developer-open .right > :not(.inspector-top):not(.developer-panel) {
+  display: none;
+}
+.developer-panel {
+  min-width: 0;
+}
+.developer-heading {
+  padding: 22px 14px 16px;
+}
+.eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #787774;
+}
+.developer-heading h2 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 9px 0;
+}
+.developer-panel p {
+  color: #787774;
+  line-height: 1.65;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.developer-heading p {
+  margin: 0;
+}
+#developerMetrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+#developerMetrics dt {
+  color: #787774;
+}
+#developerMetrics dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#developerLayers {
+  max-height: 240px;
+  overflow-y: auto;
+}
+#developerLayers p {
+  white-space: pre-line;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+#developerLayers p:last-child {
+  border: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+#developerCode {
+  display: block;
+  width: 100%;
+  height: 240px;
+  resize: vertical;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #f7f7f5;
+  color: var(--text);
+  font:
+    11px/1.6 Consolas,
+    monospace;
+  white-space: pre;
+}
+#developerCode:focus {
+  outline: 2px solid #487ca5;
+  outline-offset: 1px;
+}
+.developer-actions {
+  display: flex;
+  gap: 6px;
+}
+.developer-actions button {
+  flex: 1;
+  background: #f1f0ed;
+  border: 1px solid var(--border);
+}
+#developerStatus {
+  min-height: 32px;
+}
+#developerNotes {
+  white-space: pre-line;
+}
+.developer-panel summary {
+  cursor: pointer;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .inspector-top {
+    gap: 4px;
+  }
+  .workspace-modes button {
+    min-height: 36px;
+  }
+  #developerCode {
+    font-size: 12px;
+  }
+}
+
+.brand .version {
+  font: 10px inherit;
+  font-size: 10px;
+  font-weight: 400;
+  align-self: center;
+}

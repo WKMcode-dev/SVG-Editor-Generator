@@ -11,6 +11,7 @@
     <link href="style.css" rel="stylesheet" />
     <link href="assets/app.css" rel="stylesheet" />
     <link href="workspace.css" rel="stylesheet" />
+    <link href="notion.css" rel="stylesheet" />
   </head>
   <body>
     <header class="app-header">
@@ -110,7 +111,7 @@
           </svg>
           <div id="emptyCanvas" class="empty-canvas">
             <span>◇</span>
-            <h2>Seu espaço para desenhar</h2>
+            <h2>Canvas</h2>
             <p>
               R retângulo · O elipse · L linha<br />Escolha a ferramenta e arraste para desenhar.
             </p>
@@ -319,7 +320,17 @@
       </section>
       <aside class="right">
         <div class="inspector-top">
-          <b>Design</b>
+          <div class="workspace-modes" role="group" aria-label="Modo do inspetor">
+            <button id="designMode" class="active" aria-pressed="true">Design</button>
+            <button
+              id="developerMode"
+              aria-pressed="false"
+              aria-controls="developerPanel"
+              title="Inspecionar medidas e código"
+            >
+              ‹/› Dev
+            </button>
+          </div>
           <div>
             <button id="minus" title="Diminuir zoom">−</button><output id="zoom">100%</output
             ><button id="plus" title="Aumentar zoom">+</button>
@@ -468,6 +479,49 @@
           <p>Limites do desenho · fundo transparente</p>
           <button id="code" class="wide">‹/› Ver código SVG</button
           ><button id="playMedia" class="wide" hidden="">▶ Reproduzir vídeo</button>
+        </section>
+        <section id="developerPanel" class="developer-panel" aria-label="Modo Desenvolvedor" hidden>
+          <div class="developer-heading">
+            <span class="eyebrow">DESENVOLVIMENTO</span>
+            <h2 id="developerTitle">Selecione uma camada</h2>
+            <p>Medidas e recursos da seleção</p>
+          </div>
+          <section class="inspector-section">
+            <h3>Dimensões</h3>
+            <dl id="developerMetrics"></dl>
+          </section>
+          <section class="inspector-section">
+            <h3>Propriedades</h3>
+            <div id="developerLayers"></div>
+          </section>
+          <section class="inspector-section">
+            <h3>Espaçamento</h3>
+            <p id="developerSpacing"></p>
+          </section>
+          <section class="inspector-section">
+            <h3>Código e recursos</h3>
+            <label for="developerFormat">Formato</label
+            ><select id="developerFormat">
+              <option value="svg">SVG da seleção</option>
+              <option value="css">CSS para o recurso</option>
+              <option value="tokens">Tokens de cores · JSON</option>
+            </select>
+            <textarea
+              id="developerCode"
+              readonly
+              spellcheck="false"
+              aria-label="Código da seleção"
+            ></textarea>
+            <div class="developer-actions">
+              <button id="developerCopy">Copiar</button
+              ><button id="developerDownload">Exportar</button>
+            </div>
+            <p id="developerStatus" role="status" aria-live="polite"></p>
+          </section>
+          <details class="inspector-section">
+            <summary>Sobre os valores</summary>
+            <p id="developerNotes"></p>
+          </details>
         </section>
       </aside>
     </main>
