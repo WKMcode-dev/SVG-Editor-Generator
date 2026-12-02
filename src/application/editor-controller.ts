@@ -1,3 +1,5 @@
+import { autoLayout, type AutoLayoutOptions } from '../domain/auto-layout';
+import { reflowAutoLayouts, resolveGroupLayout } from './live-auto-layout';
 import { resizeSelection, rotateSelection, flipSelection } from '../domain/selection-transforms';
 import { createDeveloperPanel } from '../ui/developer-panel';
 import { iconMarkup } from '../ui/icons';
@@ -258,6 +260,28 @@ const syncBooleanGroups = createBooleanSynchronizer();
 function render() {
   syncBooleanGroups(shapes);
   renderEditor();
+  const group = current()?.group;
+  const items = group?.layout
+    ? shapes.filter((shape) => shape.group?.id === group.id && !shape.hidden)
+    : [];
+  const box = selectionBounds(items);
+  const layout = resolveGroupLayout(items);
+  const overlay = document.getElementById('autoLayoutOverlay')!;
+  overlay.replaceChildren();
+  if (box && layout && !editingPoints) {
+    overlay.append(
+      el('rect', {
+        x: box.x - Math.min(...layout.boxes.map((item) => item.x)),
+        y: box.y - Math.min(...layout.boxes.map((item) => item.y)),
+        width: layout.width,
+        height: layout.height,
+        fill: 'none',
+        stroke: '#487ca5',
+        'stroke-dasharray': '5 4',
+        'vector-effect': 'non-scaling-stroke',
+      }),
+    );
+  }
   developerPanel.render();
 }
 const {
@@ -403,6 +427,7 @@ function persist() {
 }
 function commit(before: string) {
   syncBooleanGroups(shapes);
+  if (G.valid(project())) reflowAutoLayouts(shapes);
   if (!G.valid(project())) {
     const saved = JSON.parse(before);
     shapes = saved.shapes.map(G.normalize);
@@ -783,6 +808,11 @@ $('duplicate').onclick = () =>
           if (ids.has(s.booleanParent)) s.booleanParent = ids.get(s.booleanParent)!;
           else delete s.booleanParent;
         }
+        if (
+          item.group?.layout &&
+          shapes.some((member) => member.group?.id === item.group!.id && !chosen.has(member.id))
+        )
+          delete s.group;
         G.mapShape(s, (p) => p.map((n) => n + 24) as Point);
         return s;
       });
@@ -790,7 +820,11 @@ $('duplicate').onclick = () =>
     copies.forEach((s) => {
       if (s.group) {
         if (!groups.has(s.group.id)) groups.set(s.group.id, crypto.randomUUID());
-        s.group = { id: groups.get(s.group.id)!, name: s.group.name + ' cópia' };
+        s.group = {
+          ...s.group,
+          id: groups.get(s.group.id)!,
+          name: (s.group.name + ' cópia').slice(0, 80),
+        };
       }
     });
     shapes.push(...copies);
@@ -879,6 +913,112 @@ const selectedShapes = () =>
   shapes.filter(
     (s) => selectedIds.has(s.id) && !effectiveLocked(shapes, s) && !effectiveHidden(shapes, s),
   );
+const activeLayoutMembers = () => {
+  const group = current()?.group;
+  return group?.layout ? shapes.filter((s) => s.group?.id === group.id && s.group.layout) : [];
+};
+const fillWidthControl = () => formControl('autoFillWidth') as HTMLInputElement;
+const fillHeightControl = () => formControl('autoFillHeight') as HTMLInputElement;
+
+$('loadAutoLayout').onclick = () => {
+  const members = activeLayoutMembers();
+  const options = current()?.group?.layout;
+  if (!options || !members.length)
+    return toast('Selecione uma camada de um grupo com Auto Layout.');
+  const result = resolveGroupLayout(members.filter((s) => !s.hidden));
+  formControl('autoDirection').value = options.direction;
+  formControl('autoAlignment').value = options.alignment;
+  formControl('autoGap').value = String(options.gap);
+  formControl('autoPadding').value = String(options.padding);
+  formControl('autoWidthMode').value = options.width.mode;
+  formControl('autoHeightMode').value = options.height.mode;
+  formControl('autoWidth').value = String(result?.width ?? options.width.size);
+  formControl('autoHeight').value = String(result?.height ?? options.height.size);
+  fillWidthControl().checked = !!current()?.group?.fillWidth;
+  fillHeightControl().checked = !!current()?.group?.fillHeight;
+};
+$('removeAutoLayout').onclick = () => {
+  const members = activeLayoutMembers();
+  if (!members.length) return toast('Selecione uma camada de um grupo com Auto Layout.');
+  change(() =>
+    members.forEach((shape) => {
+      const { id, name } = shape.group!;
+      shape.group = { id, name };
+    }),
+  );
+  $('autoLayoutResult').textContent = 'Auto Layout removido.';
+};
+$('applyAutoLayout').onclick = () => {
+  const selection = selectedShapes();
+  const members = activeLayoutMembers();
+  const editingGroup = members.length > 0 && selection.every((s) => members.includes(s));
+  const items = editingGroup ? members : selection;
+  if (
+    items.length < (editingGroup ? 1 : 2) ||
+    editingPoints ||
+    items.some((s) => s.locked || s.boolean || s.booleanParent)
+  ) {
+    return toast('Selecione formas desbloqueadas fora do modo de pontos.');
+  }
+  const number = (id: string) => Number(formControl(id).value);
+  const gap = number('autoGap'),
+    padding = number('autoPadding');
+  const width = number('autoWidth'),
+    height = number('autoHeight');
+  if (
+    [gap, padding, width, height].some((n) => !Number.isFinite(n) || n < 0 || n > 10000) ||
+    width < 1 ||
+    height < 1
+  )
+    return toast('Confira as dimensões, o espaçamento e o padding.');
+  const options: AutoLayoutOptions = {
+    direction: formControl('autoDirection').value === 'vertical' ? 'vertical' : 'horizontal',
+    alignment: formControl('autoAlignment').value as AutoLayoutOptions['alignment'],
+    gap,
+    padding,
+    width: { mode: formControl('autoWidthMode').value === 'fixed' ? 'fixed' : 'hug', size: width },
+    height: {
+      mode: formControl('autoHeightMode').value === 'fixed' ? 'fixed' : 'hug',
+      size: height,
+    },
+  };
+  const fill = items
+    .filter((s) => !s.hidden)
+    .map((s) => ({
+      ...G.bounds(s),
+      fillWidth:
+        s.id === selected ? fillWidthControl().checked : editingGroup && !!s.group?.fillWidth,
+      fillHeight:
+        s.id === selected ? fillHeightControl().checked : editingGroup && !!s.group?.fillHeight,
+    }));
+  const result = autoLayout(fill, options);
+  options.width = { mode: result.widthMode, size: Math.max(1, result.width) };
+  options.height = { mode: result.heightMode, size: Math.max(1, result.height) };
+  const group = editingGroup ? current()!.group! : { id: crypto.randomUUID(), name: 'Auto Layout' };
+  change(() =>
+    items.forEach((shape) => {
+      shape.group = {
+        id: group.id,
+        name: group.name,
+        layout: options,
+        fillWidth:
+          shape.id === selected
+            ? fillWidthControl().checked
+            : editingGroup && !!shape.group?.fillWidth,
+        fillHeight:
+          shape.id === selected
+            ? fillHeightControl().checked
+            : editingGroup && !!shape.group?.fillHeight,
+      };
+    }),
+  );
+  formControl('autoWidthMode').value = result.widthMode;
+  formControl('autoHeightMode').value = result.heightMode;
+  formControl('autoWidth').value = String(G.round(options.width.size));
+  formControl('autoHeight').value = String(G.round(options.height.size));
+  $('autoLayoutResult').textContent =
+    `Auto Layout ativo · ${G.round(result.width)} × ${G.round(result.height)} px.`;
+};
 (['shapeX', 'shapeY'] as const).forEach((id, axis) => {
   $(id).onchange = () => {
     const value = Number($(id).value);

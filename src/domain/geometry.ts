@@ -1,3 +1,4 @@
+import { validAutoLayout } from './auto-layout';
 import { booleanSources, validBooleanGraph } from './boolean-graph';
 import polygonClipping from 'polygon-clipping';
 import type {
@@ -505,7 +506,10 @@ function valid(d: unknown): d is Project {
           (typeof s.group.id === 'string' &&
             s.group.id.length <= 120 &&
             typeof s.group.name === 'string' &&
-            s.group.name.length <= 80)) &&
+            s.group.name.length <= 80 &&
+            (s.group.layout === undefined || validAutoLayout(s.group.layout)) &&
+            (s.group.fillWidth === undefined || typeof s.group.fillWidth === 'boolean') &&
+            (s.group.fillHeight === undefined || typeof s.group.fillHeight === 'boolean'))) &&
         (!s.polygons ||
           (Array.isArray(s.polygons) &&
             s.polygons.length > 0 &&

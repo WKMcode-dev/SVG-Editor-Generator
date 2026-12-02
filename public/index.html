@@ -103,6 +103,7 @@
                 fill="url(#pattern)"
               ></rect>
               <g id="shapes"></g>
+              <g id="autoLayoutOverlay" pointer-events="none" aria-hidden="true"></g>
               <g id="edgeHighlights" pointer-events="none"></g>
               <g id="handles"></g>
               <g id="marquee" pointer-events="none"></g>
@@ -405,6 +406,62 @@
             /></label>
           </div>
         </section>
+        <details class="inspector-section">
+          <summary>Auto Layout da seleção</summary>
+          <p>
+            Selecione formas para criar um grupo que se reorganiza quando você edita as camadas.
+            Para editar um grupo existente, selecione uma camada e carregue suas opções.
+          </p>
+          <label
+            >Direção<select id="autoDirection">
+              <option value="horizontal">Horizontal</option>
+              <option value="vertical">Vertical</option>
+            </select></label
+          >
+          <div class="two">
+            <label
+              >Espaçamento<input id="autoGap" type="number" min="0" max="10000" value="8"
+            /></label>
+            <label
+              >Padding<input id="autoPadding" type="number" min="0" max="10000" value="0"
+            /></label>
+            <label
+              >Largura<select id="autoWidthMode">
+                <option value="hug">Hug</option>
+                <option value="fixed">Fixed</option>
+              </select></label
+            >
+            <label
+              >Altura<select id="autoHeightMode">
+                <option value="hug">Hug</option>
+                <option value="fixed">Fixed</option>
+              </select></label
+            >
+            <label
+              >Largura fixa<input id="autoWidth" type="number" min="1" max="10000" value="400"
+            /></label>
+            <label
+              >Altura fixa<input id="autoHeight" type="number" min="1" max="10000" value="240"
+            /></label>
+          </div>
+          <label
+            >Alinhamento transversal<select id="autoAlignment">
+              <option value="start">Início</option>
+              <option value="center">Centro</option>
+              <option value="end">Fim</option>
+            </select></label
+          >
+          <label
+            ><input id="autoFillWidth" type="checkbox" /> Fill na largura da camada ativa</label
+          >
+          <label
+            ><input id="autoFillHeight" type="checkbox" /> Fill na altura da camada ativa</label
+          >
+          <button id="applyAutoLayout" class="wide">Aplicar Auto Layout</button>
+          <button id="loadAutoLayout" class="wide">Carregar opções do grupo</button>
+          <button id="removeAutoLayout" class="wide">Remover Auto Layout</button>
+          <p id="autoLayoutResult" role="status"></p>
+        </details>
         <section class="inspector-section">
           <h3>Aparência</h3>
           <div class="two">

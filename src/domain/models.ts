@@ -1,3 +1,4 @@
+import type { AutoLayoutOptions } from './auto-layout';
 export type Point = [number, number];
 export type Ring = Point[];
 export type Polygon = Ring[];
@@ -44,7 +45,13 @@ export interface Shape {
   shadow?: boolean;
   locked?: boolean;
   hidden?: boolean;
-  group?: { id: string; name: string };
+  group?: {
+    id: string;
+    name: string;
+    layout?: AutoLayoutOptions;
+    fillWidth?: boolean;
+    fillHeight?: boolean;
+  };
   boolean?: { operation: BooleanOperation; operands: string[] };
   booleanParent?: string;
   booleanEmpty?: boolean;

@@ -366,3 +366,54 @@ test('ellipse starts circular with four editable anchors; Shift selects another 
     await e.close();
   }
 });
+
+test('Auto Layout applies Fixed and Fill to selected shapes and persists geometry with undo', async () => {
+  const e = await editor();
+  try {
+    e.w.document.querySelector('[data-type="rectangle"]').click();
+    e.w.document.body.dispatchEvent(
+      new e.w.KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true }),
+    );
+    const before = JSON.parse(e.snapshot()).shapes;
+    e.$('autoWidthMode').value = 'fixed';
+    e.$('autoWidth').value = '1000';
+    e.$('autoPadding').value = '12';
+    e.$('autoFillWidth').checked = true;
+    e.$('applyAutoLayout').click();
+    const after = JSON.parse(e.snapshot()).shapes;
+    const [a, b] = after.map(G.bounds);
+    assert.equal(b.x - a.x - a.width, 8);
+    assert.equal(a.width + b.width + 8 + 24, 1000);
+    e.$('applyAutoLayout').click();
+    assert.deepEqual(JSON.parse(e.snapshot()).shapes, after);
+    const restored = await editor(e.snapshot());
+    try {
+      const fill = after.find((shape) => shape.group.fillWidth);
+      restored.w.document.querySelector(`[data-key="${fill.id}"] .layer`).click();
+      restored.$('loadAutoLayout').click();
+      assert.equal(restored.$('autoWidth').value, '1000');
+      restored.$('autoWidth').value = '1200';
+      restored.$('applyAutoLayout').click();
+      const resized = JSON.parse(restored.snapshot()).shapes;
+      assert.equal(resized.reduce((sum, shape) => sum + G.bounds(shape).width, 0) + 32, 1200);
+      assert.equal(restored.$('autoLayoutOverlay').firstElementChild.getAttribute('width'), '1200');
+      const fixed = resized.find((shape) => !shape.group.fillWidth);
+      restored.w.document.querySelector(`[data-key="${fixed.id}"] .layer`).click();
+      restored.$('shapeWidth').value = String(G.bounds(fixed).width + 40);
+      restored.$('shapeWidth').dispatchEvent(new restored.w.Event('change'));
+      const reflowed = JSON.parse(restored.snapshot()).shapes;
+      assert.equal(
+        G.bounds(reflowed.find((shape) => shape.id === fill.id)).width,
+        G.bounds(resized.find((shape) => shape.id === fill.id)).width - 40,
+      );
+      restored.$('removeAutoLayout').click();
+      assert.ok(JSON.parse(restored.snapshot()).shapes.every((shape) => !shape.group.layout));
+    } finally {
+      await restored.close();
+    }
+    e.$('undo').click();
+    assert.deepEqual(JSON.parse(e.snapshot()).shapes, before);
+  } finally {
+    await e.close();
+  }
+});
