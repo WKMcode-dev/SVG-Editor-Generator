@@ -139,11 +139,11 @@ export function createRenderer(ctx: RenderContext) {
     $('pattern').firstElementChild!.setAttribute('d', String(`M ${cell} 0 H 0 V ${cell}`));
     $('pattern').firstElementChild!.setAttribute(
       'stroke',
-      ctx.background === 'light' ? '#bcb5ca' : '#393443',
+      ctx.background === 'light' ? '#cfcdc7' : '#454545',
     );
     $('dotPattern').firstElementChild!.setAttribute(
       'fill',
-      ctx.background === 'light' ? '#9c92af' : '#60536f',
+      ctx.background === 'light' ? '#b2afa7' : '#686868',
     );
     $('pattern').firstElementChild!.setAttribute('stroke-width', String(0.6 / ctx.view.z));
     $('dotPattern').firstElementChild!.setAttribute('r', String(0.8 / ctx.view.z));
@@ -296,7 +296,7 @@ export function createRenderer(ctx: RenderContext) {
             width: b.width,
             height: b.height,
             fill: 'none',
-            stroke: '#a78bfa',
+            stroke: '#487ca5',
             'stroke-width': 1 / ctx.view.z,
             'pointer-events': 'none',
             'data-selection-box': 'true',
@@ -311,7 +311,7 @@ export function createRenderer(ctx: RenderContext) {
             y1: b.y,
             x2: cx,
             y2: cy,
-            stroke: '#a78bfa',
+            stroke: '#487ca5',
             'stroke-width': 1 / ctx.view.z,
             'pointer-events': 'none',
           }),
@@ -319,8 +319,8 @@ export function createRenderer(ctx: RenderContext) {
             cx,
             cy,
             r: 12 / ctx.view.z,
-            fill: '#22222b',
-            stroke: '#a78bfa',
+            fill: '#fbfbfa',
+            stroke: '#487ca5',
             'stroke-width': 1.5 / ctx.view.z,
             'pointer-events': 'none',
           }),
@@ -328,7 +328,7 @@ export function createRenderer(ctx: RenderContext) {
             d: 'M 6 -2 A 6.3 6.3 0 1 0 5 4 M 2 -2 L 6 -2 L 6 -6',
             transform: `translate(${cx} ${cy}) scale(${1 / ctx.view.z})`,
             fill: 'none',
-            stroke: '#a78bfa',
+            stroke: '#487ca5',
             'stroke-width': 1.8,
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round',
@@ -363,8 +363,8 @@ export function createRenderer(ctx: RenderContext) {
               width: 8 / ctx.view.z,
               height: 8 / ctx.view.z,
               class: 'resize-handle',
-              fill: '#22222b',
-              stroke: '#a78bfa',
+              fill: '#fbfbfa',
+              stroke: '#487ca5',
               'stroke-width': 1 / ctx.view.z,
               'pointer-events': 'none',
             }),

@@ -10,6 +10,7 @@ const path = require('node:path');
     outfile: path.join(root, '.test-build/controller.js'),
   });
   for (const [file, entry] of Object.entries({
+    'developer-inspection.cjs': 'src/domain/developer-inspection.ts',
     'boolean-groups.cjs': 'src/domain/boolean-groups.ts',
     'svg-parser.cjs': 'src/application/svg-parser.ts',
     'alignment.cjs': 'src/domain/alignment.ts',

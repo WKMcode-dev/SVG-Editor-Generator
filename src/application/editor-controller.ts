@@ -1,4 +1,5 @@
 import { resizeSelection, rotateSelection, flipSelection } from '../domain/selection-transforms';
+import { createDeveloperPanel } from '../ui/developer-panel';
 import { iconMarkup } from '../ui/icons';
 import { skewShape } from '../domain/shape-transforms';
 import { reorderLayers } from '../domain/layer-order';
@@ -252,10 +253,12 @@ const layerView = createLayers($('layers'), $('layerFilter'), {
       shapes.filter((s) => s.group?.id === id).forEach((s) => (s.group!.name = name));
     }),
 });
+const developerPanel = createDeveloperPanel(() => ({ shapes, selectedIds }));
 const syncBooleanGroups = createBooleanSynchronizer();
 function render() {
   syncBooleanGroups(shapes);
   renderEditor();
+  developerPanel.render();
 }
 const {
   render: renderEditor,

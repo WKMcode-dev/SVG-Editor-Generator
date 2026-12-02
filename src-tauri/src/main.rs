@@ -12,6 +12,9 @@ async fn save_document(window: tauri::WebviewWindow, name: String, content: Stri
         "svg-design.svg" => ("svg-design.svg", "svg"),
         "svg-projeto.json" => ("svg-projeto.json", "json"),
         "meu-design.html" => ("meu-design.html", "html"),
+        "selection.svg" => ("selection.svg", "svg"),
+        "selection.css" => ("selection.css", "css"),
+        "selection.tokens.json" => ("selection.tokens.json", "json"),
         _ => return Err("Formato de exportação inválido.".into()),
     };
     let file = rfd::AsyncFileDialog::new()
